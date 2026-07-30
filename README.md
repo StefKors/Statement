@@ -3,7 +3,9 @@
   <h1 align="center">Statement</h1>
 </p>
 
-[Statement](https://github.com/StefKors/Statement) is an tiny image editing tool. Use it to apply LUT filters to images. Originally built for a technical hiring assignment.
+[Statement](https://github.com/StefKors/Statement) is an tiny image editing tool. Simply load an image, choose a LUT filter, and preview the result instantly.
+
+
 
 #### Supported Platforms
 <p align="left">
