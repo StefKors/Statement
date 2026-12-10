@@ -7,14 +7,14 @@
 
 import SwiftUI
 
-private struct CurrentImage: EnvironmentKey {
-    static let defaultValue = CIImage(color: .blue)
+private struct EditorImageKey: EnvironmentKey {
+    static let defaultValue: EditorImage? = nil
 }
 
 extension EnvironmentValues {
-    var currentImage: CIImage {
-        get { self[CurrentImage.self] }
-        set { self[CurrentImage.self] = newValue }
+    var editorImage: EditorImage? {
+        get { self[EditorImageKey.self] }
+        set { self[EditorImageKey.self] = newValue }
     }
 }
 
@@ -23,10 +23,10 @@ struct ImageEditorView: View {
 
     var body: some View {
         VStack(alignment: .leading) {
-            if let ciImage = model.imageState.image?.ciImage {
-                ImageLayoutView(ciImage: ciImage, viewPreference: model.viewPreference)
-                    .environment(\.currentImage, ciImage)
-                    .id(model.imageState.image?.id)
+            if let image = model.imageState.image {
+                ImageLayoutView(ciImage: image.preview, viewPreference: model.viewPreference)
+                    .environment(\.editorImage, image)
+                    .id(image.id)
             }
         }
         .toolbar {

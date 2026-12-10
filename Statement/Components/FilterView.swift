@@ -6,27 +6,23 @@
 //
 
 import SwiftUI
-import SwiftUICoreImage
 
 struct FilterView: View {
     let filter: CubeData
     let isSelected: Bool
 
-    @Environment(\.currentImage) private var currentImage
+    @Environment(\.editorImage) private var editorImage
+    @State private var thumbnail: NSImage?
 
     var body: some View {
         HStack(alignment: .center) {
-            Image(ciImage: currentImage
-                .transformed(by: CGAffineTransform(scaleX: 0.05, y: 0.05))
-                .colorCubeWithColorSpace(
-                    cubeDimension: filter.dimension,
-                    cubeData: filter.data,
-                    extrapolate: filter.extrapolate,
-                    colorSpace: filter.colorSpace,
-                    active: true
-                )
-            )
-            .resizable()
+            Group {
+                if let thumbnail {
+                    Image(nsImage: thumbnail).resizable()
+                } else {
+                    Rectangle().fill(.quaternary)
+                }
+            }
             .filterImageStyle(isSelected)
 
             Text(filter.name)
@@ -34,6 +30,16 @@ struct FilterView: View {
                 .foregroundStyle(isSelected ? .primary : .secondary)
 
             Spacer()
+        }
+        // Rendered once per (image, filter) on a background queue, then cached.
+        .task(id: editorImage?.id) {
+            guard let editorImage else { thumbnail = nil; return }
+            if let cached = ThumbnailCache.shared.cached(imageID: editorImage.id, filter: filter) {
+                thumbnail = cached
+                return
+            }
+            thumbnail = await ThumbnailCache.shared.thumbnail(
+                imageID: editorImage.id, source: editorImage.thumbnail, filter: filter)
         }
     }
 }

@@ -12,7 +12,7 @@ extension CGImage {
 
     /// The function calculates the histogram for each channel completely separately from the others.
     /// - Returns: A tuple contain the three histograms for the corresponding channels. Each of the three histograms will be an array with 256 elements.
-    func histogram() -> (red: [UInt], green: [UInt], blue: [UInt])? {
+    func histogram() -> Histogram? {
         let format = vImage_CGImageFormat(
             bitsPerComponent: 8,
             bitsPerPixel: 32,
@@ -33,6 +33,7 @@ extension CGImage {
         var histogramBinTwo   = [vImagePixelCount](repeating: 0, count: 256)
         var histogramBinThree = [vImagePixelCount](repeating: 0, count: 256)
 
+        var failed = false
         histogramBinZero.withUnsafeMutableBufferPointer { zeroPtr in
             histogramBinOne.withUnsafeMutableBufferPointer { onePtr in
                 histogramBinTwo.withUnsafeMutableBufferPointer { twoPtr in
@@ -46,27 +47,15 @@ extension CGImage {
                                                                             histogramBinsPtr.baseAddress!,
                                                                             vImage_Flags(kvImageNoFlags))
 
-                            guard error == kvImageNoError else {
-                                fatalError("Error calculating histogram: \(error)")
-                            }
+                            failed = error != kvImageNoError
                         }
                     }
                 }
             }
         }
 
-        return (histogramBinZero, histogramBinOne, histogramBinTwo)
+        guard !failed else { return nil }
+        return Histogram(red: histogramBinZero, green: histogramBinOne, blue: histogramBinTwo)
     }
 
 }
-
-#if os(macOS)
-import AppKit
-public extension NSImage {
-    var cgImage: CGImage? {
-        guard let imageData = tiffRepresentation else { return nil }
-        guard let sourceData = CGImageSourceCreateWithData(imageData as CFData, nil) else { return nil }
-        return CGImageSourceCreateImageAtIndex(sourceData, 0, nil)
-    }
-}
-#endif

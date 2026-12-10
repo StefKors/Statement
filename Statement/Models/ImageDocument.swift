@@ -8,51 +8,25 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-// based on: https://developer.apple.com/forums/thread/672952
+/// Holds already-encoded image bytes, so presenting the exporter does no rendering work.
 struct ImageDocument: FileDocument {
-    static var readableContentTypes: [UTType] {
-        [
-            .png,
-            .jpeg,
-            .tiff,
-            .heic
-        ]
-    }
+    static var readableContentTypes: [UTType] { Renderer.exportTypes }
+    static var writableContentTypes: [UTType] { Renderer.exportTypes }
 
-    static var exportCompressionTypes: [NSBitmapImageRep.TIFFCompression] {
-        [
-            .none,
-            .ccittfax3,
-            .ccittfax4,
-            .lzw,
-            .jpeg,
-            .next,
-            .packBits,
-            .oldJPEG
-        ]
-    }
+    var data: Data
 
-    var image: NSImage
-    var compression: NSBitmapImageRep.TIFFCompression = .none
-    // var type: UTType = .png
-
-    init(image: NSImage?) {
-        self.image = image ?? NSImage()
-    }
-
-    init(image: NSImage?, compression: NSBitmapImageRep.TIFFCompression) {
-        self.image = image ?? NSImage()
-        self.compression = compression
+    init(data: Data) {
+        self.data = data
     }
 
     init(configuration: ReadConfiguration) throws {
-        guard let data = configuration.file.regularFileContents,
-              let image = NSImage(data: data) else { throw CocoaError(.fileReadCorruptFile) }
-        self.image = image
+        guard let data = configuration.file.regularFileContents else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        self.data = data
     }
 
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        /* You can replace tiff representation with what you want to export */
-        return FileWrapper(regularFileWithContents: image.tiffRepresentation(using: compression, factor: 1)!)
+        FileWrapper(regularFileWithContents: data)
     }
 }

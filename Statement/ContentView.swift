@@ -39,13 +39,13 @@ struct ContentView: View {
                 VStack {
                     Form {
                         InspectorRenderer()
-                            .environment(\.currentImage, image.ciImage)
+                            .environment(\.editorImage, image)
                         ExifDataView(exif: image.exif)
                         Section("Histogram") {
                             HistogramStackView(image: image)
                         }
                         ExportControlsView()
-                            .environment(\.currentImage, image.ciImage)
+                            .environment(\.editorImage, image)
                     }.formStyle(.grouped)
                 }
                 .frame(width: 300)

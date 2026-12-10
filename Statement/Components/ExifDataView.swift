@@ -46,7 +46,7 @@ struct ExifDataView: View {
                         }
                         if let exposureBias = exif.exposureBias {
                             Spacer()
-                            Text("\(exposureBias) ev")
+                            Text("\(exposureBias.decimals(1)) ev")
                             Spacer()
                             Divider()
                         }

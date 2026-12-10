@@ -10,18 +10,21 @@ import UniformTypeIdentifiers
 
 struct ExportControlsView: View {
     @EnvironmentObject private var inspector: InspectorModel
-    @Environment(\.currentImage) private var currentImage
+    @Environment(\.editorImage) private var editorImage
 
     @State private var isSaving: Bool = false
+    @State private var isRendering: Bool = false
+    @State private var exportType: UTType = .png
+    @State private var quality: Double = 0.9
+    @State private var document = ImageDocument(data: Data())
+    @State private var errorMessage: String?
 
-    @State private var exportType: UTType = ImageDocument.readableContentTypes[0]
-
-    @State private var exportCompression: NSBitmapImageRep.TIFFCompression = .none
+    private var supportsQuality: Bool { exportType == .jpeg || exportType == .heic }
 
     var body: some View {
         Section("Export Options") {
             Picker(selection: $exportType) {
-                ForEach(ImageDocument.readableContentTypes, id: \.identifier) { type in
+                ForEach(Renderer.exportTypes, id: \.identifier) { type in
                     Text(type.preferredFilenameExtension ?? type.identifier)
                         .tag(type)
                 }
@@ -29,41 +32,58 @@ struct ExportControlsView: View {
                 Text("File Type")
             }
 
-            if exportType == .jpeg {
-                Picker(selection: $exportCompression) {
-                    ForEach(ImageDocument.exportCompressionTypes, id: \.rawValue) { type in
-                        Text(NSBitmapImageRep.localizedName(forTIFFCompressionType: type) ?? "")
-                            .tag(type)
-                    }
-                } label: {
-                    Text("Compression")
+            if supportsQuality {
+                HStack {
+                    Text("Quality")
+                    Slider(value: $quality, in: 0.1...1)
                 }
-                .pickerStyle(.menu)
-                
             }
 
-            SuccessEmojiButton(label: "Export Photo") {
-                isSaving.toggle()
+            SuccessEmojiButton(label: isRendering ? "Rendering…" : "Export Photo") {
+                render()
             }
+            .disabled(isRendering || editorImage == nil)
             .fileExporter(
                 isPresented: $isSaving,
-                document: makeDocument(exportCompression),
+                document: document,
                 contentType: exportType,
                 defaultFilename: "edited-image"
             ) { result in
-                print(result)
+                if case .failure(let error) = result {
+                    errorMessage = error.localizedDescription
+                }
+            }
+            .alert("Export failed", isPresented: Binding(
+                get: { errorMessage != nil },
+                set: { if !$0 { errorMessage = nil } }
+            )) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(errorMessage ?? "")
             }
         }
     }
 
-    func makeDocument(_ exportCompression: NSBitmapImageRep.TIFFCompression) -> ImageDocument {
-        print("makeDocument")
-        let ciImage = inspector.makeEditedImage(ciImage: currentImage)
-        let rep = NSCIImageRep(ciImage: ciImage)
-        let nsImage = NSImage(size: rep.size)
-        nsImage.addRepresentation(rep)
-        let compression = exportType == .jpeg ? exportCompression : .none
-        return ImageDocument(image: nsImage, compression: compression)
+    /// Full-resolution render + encode happens here, once, off the main thread.
+    private func render() {
+        guard let image = editorImage, !isRendering else { return }
+        let settings = inspector.settings
+        let type = exportType
+        let quality = quality
+        isRendering = true
+        Task {
+            defer { isRendering = false }
+            do {
+                let ci = image.ciImage
+                let data = try await Task.detached(priority: .userInitiated) {
+                    try Renderer.export(ci, settings: settings, as: type, quality: quality)
+                }.value
+                document = ImageDocument(data: data)
+                isSaving = true
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+        }
     }
 }
 

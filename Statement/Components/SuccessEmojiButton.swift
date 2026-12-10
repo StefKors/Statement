@@ -9,6 +9,7 @@ import SwiftUI
 
 struct SuccessEmojiButton: View {
     @State private var chosenEmoji: String = ""
+    @State private var tapCount: Int = 0
     @State private var isVisible: Bool = false
 
     let label: String
@@ -19,6 +20,7 @@ struct SuccessEmojiButton: View {
         ZStack {
             Button {
                 chosenEmoji = String.SuccessEmoji.randomElement() ?? "🎁"
+                tapCount += 1
             } label: {
                 Text(label)
             }
@@ -32,7 +34,7 @@ struct SuccessEmojiButton: View {
                 .allowsHitTesting(false)
         }
         .frame(height: 20)
-        .onChange(of: chosenEmoji) { newValue in
+        .onChange(of: tapCount) { _ in
             let animation: Animation = .interpolatingSpring(stiffness: 130, damping: 12)
             withAnimation(animation) {
                 isVisible = true
