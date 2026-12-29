@@ -47,7 +47,10 @@
 </picture>
 
 <p align="center">
-  <img alt="One picture in five filters" src="Screenshots/elements/photos-fan.png" width="640">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Screenshots/elements/dark/photos-fan.png">
+    <img alt="One picture in five filters" src="Screenshots/elements/light/photos-fan.png" width="640">
+  </picture>
 </p>
 
 The images come from a script; see [Scripts/screenshots](Scripts/screenshots/README.md).
