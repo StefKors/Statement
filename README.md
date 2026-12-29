@@ -41,10 +41,16 @@
 </p>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="Images/Screenshot-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="Images/Screenshot-light.png">
-  <img alt="Screenshot of Statement" src="Images/Screenshot-light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="Screenshots/mac/dark/02-stacked.png">
+  <source media="(prefers-color-scheme: light)" srcset="Screenshots/mac/light/02-stacked.png">
+  <img alt="Screenshot of Statement" src="Screenshots/mac/light/02-stacked.png">
 </picture>
+
+<p align="center">
+  <img alt="One picture in five filters" src="Screenshots/elements/photos-fan.png" width="640">
+</p>
+
+The images come from a script; see [Scripts/screenshots](Scripts/screenshots/README.md).
 
 -------
 
@@ -54,7 +60,13 @@ Built by [Stef Kors](https://stefkors.com)
 
 -------
 
-<img alt="Screenshot of Statement" src="Images/Screen1.png">
-<img alt="Screenshot of Statement" src="Images/Screen2.png">
-<img alt="Screenshot of Statement" src="Images/Screen3.png">
-<img alt="Screenshot of Statement" src="Images/Screen4.png">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="Screenshots/mac/dark/03-side-by-side.png">
+  <source media="(prefers-color-scheme: light)" srcset="Screenshots/mac/light/03-side-by-side.png">
+  <img alt="Original and edited photo side by side" src="Screenshots/mac/light/03-side-by-side.png">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="Screenshots/mac/dark/04-filter.png">
+  <source media="(prefers-color-scheme: light)" srcset="Screenshots/mac/light/04-filter.png">
+  <img alt="A photo with the Infrared filter" src="Screenshots/mac/light/04-filter.png">
+</picture>

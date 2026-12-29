@@ -130,6 +130,10 @@
 		1970E4EF0B102F8ECE73763E /* StatementTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = StatementTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		8AD0C5B12F02000100A55E75 /* Debug */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Debug; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
 /* Begin PBXFrameworksBuildPhase section */
 		8A8856E12A090EE700397B3C /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
@@ -202,6 +206,7 @@
 		8A8856E62A090EE700397B3C /* Statement */ = {
 			isa = PBXGroup;
 			children = (
+				8AD0C5B12F02000100A55E75 /* Debug */,
 				8A8856F32A090EE700397B3C /* Statement.entitlements */,
 				8A8856F22A090EE700397B3C /* Info.plist */,
 				8A8856EB2A090EE700397B3C /* ContentView.swift */,
@@ -318,6 +323,9 @@
 			buildRules = (
 			);
 			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				8AD0C5B12F02000100A55E75 /* Debug */,
 			);
 			name = Statement;
 			packageProductDependencies = (

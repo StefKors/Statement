@@ -16,6 +16,15 @@ struct StatementApp: App {
     @StateObject var model = Model()
     @StateObject var inspector = InspectorModel()
 
+    #if DEBUG
+    init() {
+        guard let state = ScreenshotState.current else { return }
+        ScreenshotWindow.setAppearance()
+        _model = StateObject(wrappedValue: state.model())
+        _inspector = StateObject(wrappedValue: state.inspector())
+    }
+    #endif
+
     var body: some Scene {
         WindowGroup("Statement") {
             ContentView()
@@ -23,6 +32,9 @@ struct StatementApp: App {
                 .environmentObject(inspector)
                 .buttonStyle(.regularButtonStyle)
                 .navigationTitle("Statement")
+                #if DEBUG
+                .task { await ScreenshotState.present() }
+                #endif
         }
         .windowStyle(.titleBar)
         .windowToolbarStyle(.unified(showsTitle: true))
